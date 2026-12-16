@@ -1,0 +1,50 @@
+name: Publish NGU editorial preview
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-preview
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: nextgenunion/nextgenunion.github.io
+          ref: editorial-prototype
+          persist-credentials: false
+      - name: Prepare public pages for the preview path
+        run: |
+          set -eu
+          git rev-parse HEAD
+          mkdir _preview
+          cp -R index.html contact.html 404.html offline.html sw-root.js blog css fonts images js projects _preview/
+          cd _preview
+          sed -i 's|<base href="/">|<base href="/ngu-preview/">|' 404.html
+          sed -i 's|url(/fonts/|url(/ngu-preview/fonts/|g' offline.html
+          find . -name '*.html' -exec sed -i '/<head>/a <meta name="robots" content="noindex,nofollow">' {} +
+          grep -q '<span>Generation</span>' index.html
+          test -s images/mission.jpg
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _preview
+  publish:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
