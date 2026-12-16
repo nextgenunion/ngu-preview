@@ -48,3 +48,5 @@ jobs:
     steps:
       - id: pages
         uses: actions/deploy-pages@v4
+
+# Refresh preview after photo interaction update.
