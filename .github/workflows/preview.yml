@@ -50,3 +50,5 @@ jobs:
         uses: actions/deploy-pages@v4
 
 # Refresh preview after photo interaction update.
+
+# Refresh social links and photo movement.
